@@ -1,5 +1,3 @@
-"""Deterministic native Kalshi WebSocket orderbook rebuilds."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -248,8 +246,6 @@ class _RebuildFailure(ValueError):
 
 
 class KalshiWsBookRebuilder:
-    """Apply D2A envelopes to independent native book states."""
-
     def __init__(
         self,
         *,

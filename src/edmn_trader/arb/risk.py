@@ -1,5 +1,3 @@
-"""Paper-only complement risk decisions for Stage 46."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
@@ -86,8 +84,6 @@ class ComplementRiskDecision:
 
 
 def evaluate_complement_risk(risk_input: ComplementRiskInput) -> ComplementRiskDecision:
-    """Evaluate Stage 46 blockers while keeping manual approval required."""
-
     reasons = ["manual_approval_required"]
     flags = set(risk_input.data_quality_flags)
     if "stale_book" in flags or "stale_event" in flags:

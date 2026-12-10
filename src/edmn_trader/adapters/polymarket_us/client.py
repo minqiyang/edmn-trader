@@ -1,5 +1,3 @@
-"""Read-only Polymarket US public market-data client."""
-
 from __future__ import annotations
 
 from typing import Any, Self
@@ -18,16 +16,14 @@ _USER_AGENT = "edmn-trader/0.1 read-only-polymarket-us-client"
 
 
 class PolymarketUSClientError(Exception):
-    """Base class for Polymarket US adapter client errors."""
+    pass
 
 
 class PolymarketUSConfigurationError(PolymarketUSClientError):
-    """Raised when client configuration leaves the public market-data boundary."""
+    pass
 
 
 class PolymarketUSHTTPError(PolymarketUSClientError):
-    """Raised for non-success HTTP status codes from Polymarket US public API."""
-
     def __init__(self, *, status_code: int, path: str, body: str) -> None:
         self.status_code = status_code
         self.path = path
@@ -36,8 +32,6 @@ class PolymarketUSHTTPError(PolymarketUSClientError):
 
 
 class PolymarketUSMarketDataClient:
-    """Guarded read-only client for Polymarket US public market-data endpoints."""
-
     def __init__(
         self,
         *,
@@ -61,14 +55,10 @@ class PolymarketUSMarketDataClient:
         self.close()
 
     def close(self) -> None:
-        """Close the underlying HTTP client when this instance owns it."""
-
         if self._owns_client:
             self._client.close()
 
     def get_market_book(self, slug: str) -> dict[str, Any]:
-        """Return one raw public Polymarket US market book by slug."""
-
         clean_slug = _validate_slug(slug)
         payload = self._get_json(f"/v1/markets/{quote(clean_slug, safe='')}/book")
         if not isinstance(payload.get("marketData"), dict):
@@ -77,8 +67,6 @@ class PolymarketUSMarketDataClient:
         return payload
 
     def get_normalized_orderbook(self, slug: str) -> NormalizedOrderBook:
-        """Return a canonical orderbook for one Polymarket US market slug."""
-
         return normalize_polymarket_us_market_book(self.get_market_book(slug))
 
     def _get_json(self, path: str) -> dict[str, Any]:

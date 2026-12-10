@@ -1,5 +1,3 @@
-"""Offline rolling validation summaries for complement research artifacts."""
-
 from __future__ import annotations
 
 import json
@@ -105,8 +103,6 @@ def build_rolling_validation_report(
     fee_slippage_assumptions_validated: bool = False,
     legal_platform_review_complete: bool = False,
 ) -> RollingValidationReport:
-    """Build deterministic 7/30/90-day validation summaries from local records."""
-
     parsed_as_of = _parse_date_label(as_of_date)
     record_list = tuple(records)
     windows = tuple(

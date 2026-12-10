@@ -1,5 +1,3 @@
-"""Orthogonal evidence classification and timestamp-derived timing."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, fields

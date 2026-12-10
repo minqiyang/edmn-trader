@@ -1,5 +1,3 @@
-"""Schema and mocked recorder harness for live market-data events."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping
@@ -21,8 +19,6 @@ LiveEventSourceType = Literal[
 
 @dataclass(frozen=True, slots=True)
 class LiveMarketDataEvent:
-    """One read-only market-data event record from a mocked live stream."""
-
     venue: str
     channel: str
     market_id: str
@@ -95,8 +91,6 @@ class LiveMarketDataEvent:
 
 
 class MockWebSocketEventSource:
-    """Finite local event source with WebSocket-like iteration semantics."""
-
     def __init__(self, events: Iterable[LiveMarketDataEvent]) -> None:
         self._events = tuple(events)
 

@@ -1,5 +1,3 @@
-"""Deterministic baseline fair-value models."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,12 +11,6 @@ ONE = Decimal("1")
 
 @dataclass(frozen=True, slots=True)
 class MidpointFairValueModel:
-    """Baseline fair value from normalized orderbook state.
-
-    This model is deterministic and descriptive. It is not predictive and does
-    not imply profitability.
-    """
-
     one_sided_offset: Decimal = Decimal("0.0100")
 
     def __post_init__(self) -> None:
@@ -30,8 +22,6 @@ class MidpointFairValueModel:
             raise ValueError(msg)
 
     def estimate(self, book: NormalizedOrderBook) -> Decimal:
-        """Estimate fair value from a normalized book."""
-
         if book.mid is not None:
             return book.mid
         if book.best_bid_price is not None:

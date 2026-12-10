@@ -1,5 +1,3 @@
-"""Offline taker fill, slippage, and failed-leg simulation records."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -14,16 +12,12 @@ from edmn_trader.data.jsonl import write_jsonl_records
 
 
 class FillPolicy(StrEnum):
-    """Offline fill policy assumption for two-leg taker simulation."""
-
     FILL_OR_KILL = "fok"
     IMMEDIATE_OR_CANCEL = "ioc"
 
 
 @dataclass(frozen=True, slots=True)
 class FillSimulationInput:
-    """Explicit offline assumptions for one two-leg taker fill simulation."""
-
     candidate: ComplementArbCandidate
     policy: FillPolicy
     target_size: Decimal
@@ -59,8 +53,6 @@ class FillSimulationInput:
 
 @dataclass(frozen=True, slots=True)
 class FillSimulationResult:
-    """Deterministic offline fill simulation output; never an order intent."""
-
     venue: str
     market_id: str
     policy: FillPolicy
@@ -100,8 +92,6 @@ class FillSimulationResult:
 
 
 def simulate_taker_fill(simulation: FillSimulationInput) -> FillSimulationResult:
-    """Simulate two-leg taker fill assumptions from explicit offline inputs."""
-
     filled_yes, filled_no = _filled_sizes(simulation)
     completed_pair_size = min(filled_yes, filled_no)
     failed_leg_quantity = abs(filled_yes - filled_no)

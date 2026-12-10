@@ -1,5 +1,3 @@
-"""Read-only Kalshi Demo selected-market WebSocket recorder."""
-
 from __future__ import annotations
 
 import hashlib

@@ -1,5 +1,3 @@
-"""Event-sourced paper ledger replay for complement research records."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
@@ -120,8 +118,6 @@ class _MutablePosition:
 
 
 def replay_paper_ledger(records: Iterable[Mapping[str, object]]) -> PaperLedgerState:
-    """Replay paper order, fill, and settlement records from zero."""
-
     proposals: dict[str, PaperLedgerSourceHash] = {}
     positions: dict[tuple[str, str], _MutablePosition] = {}
     mismatches: list[PaperLedgerMismatch] = []

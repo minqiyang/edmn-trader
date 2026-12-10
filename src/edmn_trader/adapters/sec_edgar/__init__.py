@@ -1,5 +1,3 @@
-"""SEC EDGAR public fundamentals adapter."""
-
 from edmn_trader.adapters.sec_edgar.client import (
     SEC_EDGAR_DATA_BASE_URL,
     SecEdgarClientError,

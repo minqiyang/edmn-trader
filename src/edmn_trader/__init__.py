@@ -1,5 +1,3 @@
-"""Event-driven market-neutral trader research package."""
-
 from edmn_trader.core.models import (
     ExecutionMode,
     Instrument,

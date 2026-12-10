@@ -1,5 +1,3 @@
-"""Local manual approval records for paper complement research."""
-
 from __future__ import annotations
 
 import hashlib
@@ -75,8 +73,6 @@ def create_pending_approval(
     requested_at: datetime,
     expires_at: datetime,
 ) -> PendingManualApproval:
-    """Create a deterministic pending approval record from a clear risk decision."""
-
     _validate_risk_decision(risk_decision_record)
     _validate_time_window(requested_at=requested_at, expires_at=expires_at)
     proposal_id = _expect_str(risk_decision_record, "proposal_id")
@@ -101,8 +97,6 @@ def verify_manual_approval(
     *,
     now: datetime,
 ) -> ManualApprovalDecision:
-    """Verify one local approval record without making it reusable."""
-
     if now.tzinfo is None:
         msg = "now must be timezone-aware"
         raise ValueError(msg)

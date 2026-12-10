@@ -1,5 +1,3 @@
-"""Offline scanner for same-market YES/NO complement candidates."""
-
 from __future__ import annotations
 
 import json
@@ -32,8 +30,6 @@ InputKind = Literal["fixture", "snapshot_jsonl"]
 
 @dataclass(frozen=True, slots=True)
 class ComplementScanRecord:
-    """One offline scan record; never an order intent."""
-
     source: str
     input_kind: InputKind
     sequence: int
@@ -45,8 +41,6 @@ class ComplementScanRecord:
 
 @dataclass(frozen=True, slots=True)
 class ComplementScanReport:
-    """Deterministic offline scan report."""
-
     input_source: str
     input_kind: InputKind
     records: tuple[ComplementScanRecord, ...]
@@ -91,8 +85,6 @@ class ComplementScanReport:
 
 
 def scan_fixture_file(path: Path) -> ComplementScanReport:
-    """Scan a local fixture JSON file."""
-
     payload = _read_fixture_payload(path)
     source = _fixture_source(payload, path)
     books = _fixture_books(payload)
@@ -120,8 +112,6 @@ def scan_snapshot_jsonl_file(
     fee_source_note: str = "scanner fee assumption",
     strict: bool = True,
 ) -> ComplementScanReport:
-    """Scan existing local snapshot JSONL with canonical YES-side best bid/ask."""
-
     fee_estimate = _fee_estimate(
         venue="snapshot",
         status=fee_status,
@@ -172,8 +162,6 @@ def scan_snapshot_jsonl_file(
 
 
 def write_jsonl_report(path: Path, report: ComplementScanReport) -> None:
-    """Write deterministic JSONL candidate records."""
-
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         json.dumps(_record_to_json(record), sort_keys=True, separators=(",", ":"))
@@ -183,8 +171,6 @@ def write_jsonl_report(path: Path, report: ComplementScanReport) -> None:
 
 
 def render_markdown_summary(report: ComplementScanReport) -> str:
-    """Render a deterministic Markdown scan summary."""
-
     lines = [
         "# Offline Complement Scanner Summary",
         "",
@@ -210,8 +196,6 @@ def render_markdown_summary(report: ComplementScanReport) -> str:
 
 
 def write_markdown_summary(path: Path, report: ComplementScanReport) -> None:
-    """Write a deterministic Markdown scan summary."""
-
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render_markdown_summary(report), encoding="utf-8")
 

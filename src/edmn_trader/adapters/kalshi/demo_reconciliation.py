@@ -1,5 +1,3 @@
-"""Local Kalshi Demo reconciliation replay."""
-
 from __future__ import annotations
 
 import hashlib
@@ -48,13 +46,11 @@ _TERMINAL_EVENT_TYPES = {"rejected", "cancel", "error", "timeout"}
 
 
 class KalshiDemoReconciliationError(Exception):
-    """Raised when Demo reconciliation records are malformed."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoOrderState:
-    """Reconciled local state for one Stage 49 Demo request preview."""
-
     client_order_id: str
     side: Literal["yes", "no"]
     submitted_quantity: Decimal
@@ -88,8 +84,6 @@ class KalshiDemoOrderState:
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoReconciliationMismatch:
-    """One mismatch that blocks later Demo submit eligibility."""
-
     client_order_id: str
     reason: str
     event_id: str | None = None
@@ -104,8 +98,6 @@ class KalshiDemoReconciliationMismatch:
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoReconciliationState:
-    """Final local reconciliation state rebuilt from connector audit and events."""
-
     proposal_id: str
     candidate_hash: str
     approval_id: str
@@ -197,8 +189,6 @@ def reconcile_kalshi_demo_events(
     audit_record: Mapping[str, object],
     event_records: Iterable[Mapping[str, object]],
 ) -> KalshiDemoReconciliationState:
-    """Replay local/mock Demo events against one Stage 49 connector audit record."""
-
     proposal_id = _expect_str(audit_record, "proposal_id")
     candidate_hash = _expect_str(audit_record, "candidate_hash")
     approval_id = _expect_str(audit_record, "approval_id")
@@ -283,14 +273,10 @@ def append_kalshi_demo_reconciliation_jsonl(
     path: Path,
     state: KalshiDemoReconciliationState,
 ) -> None:
-    """Append one local reconciliation state record."""
-
     append_jsonl_record(path, state.to_record())
 
 
 def require_demo_reconciliation_submit_eligible(record: Mapping[str, object]) -> None:
-    """Raise when a reconciliation state must hard-stop later Demo submissions."""
-
     if record.get("record_type") != "kalshi_demo_reconciliation_state":
         msg = "demo reconciliation record_type must be kalshi_demo_reconciliation_state"
         raise KalshiDemoReconciliationError(msg)

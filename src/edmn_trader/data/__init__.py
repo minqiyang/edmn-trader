@@ -1,5 +1,3 @@
-"""Offline data recording and replay utilities."""
-
 from edmn_trader.data.book_rebuild import (
     BookRebuildFrame,
     BookRebuildReport,

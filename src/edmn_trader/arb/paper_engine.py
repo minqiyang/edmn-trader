@@ -1,5 +1,3 @@
-"""Paper-only complement order proposals from candidate and simulation records."""
-
 from __future__ import annotations
 
 import hashlib
@@ -16,8 +14,6 @@ from edmn_trader.data.jsonl import write_jsonl_records
 
 @dataclass(frozen=True, slots=True)
 class PaperOrderLeg:
-    """One non-executable paper proposal leg."""
-
     side: Literal["yes", "no"]
     limit_price: Decimal
     quantity: Decimal
@@ -32,8 +28,6 @@ class PaperOrderLeg:
 
 @dataclass(frozen=True, slots=True)
 class PaperRiskPreview:
-    """Preview reasons before later risk/manual approval stages exist."""
-
     allowed_for_paper: bool
     reasons: tuple[str, ...]
 
@@ -46,8 +40,6 @@ class PaperRiskPreview:
 
 @dataclass(frozen=True, slots=True)
 class PaperOrderProposal:
-    """Paper research proposal only; never a venue submission payload."""
-
     proposal_id: str
     venue: str
     market_id: str
@@ -78,8 +70,6 @@ def propose_paper_order(
     candidate_record: Mapping[str, object],
     simulation_record: Mapping[str, object],
 ) -> PaperOrderProposal:
-    """Build a deterministic paper-only two-leg proposal from offline records."""
-
     _validate_record(candidate_record, "offline_complement_research_candidate")
     _validate_record(simulation_record, "offline_taker_fill_simulation")
 

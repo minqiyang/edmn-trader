@@ -1,5 +1,3 @@
-"""Read-only V2 terminal monitor over local research artifacts."""
-
 from __future__ import annotations
 
 import argparse
@@ -53,8 +51,6 @@ COMPLETED_WS_CAMPAIGN_STATUSES = {"websocket_campaign_complete", "websocket_smok
 
 
 def build_monitor_snapshot(input_dir: Path, *, now: datetime | None = None) -> dict[str, object]:
-    """Build one fail-safe operator snapshot from local files only."""
-
     generated_at = now or datetime.now(UTC)
     warnings: list[str] = []
     records = _read_records(input_dir, warnings)

@@ -1,5 +1,3 @@
-"""Offline daily validation reports for complement research records."""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -68,8 +66,6 @@ def build_daily_validation_report(
     report_date: str,
     input_source: str,
 ) -> DailyValidationReport:
-    """Build a deterministic monitoring report from local records only."""
-
     uptime_count = 0
     downtime_count = 0
     max_lag = ZERO

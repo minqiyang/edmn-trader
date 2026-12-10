@@ -1,5 +1,3 @@
-"""Pure offline candidate model for YES/NO complement parity research."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,8 +9,6 @@ from edmn_trader.fees.base import FeeEstimate, FeeEstimateStatus
 
 
 class ComplementArbDecision(StrEnum):
-    """Offline review decision for a complement-parity candidate."""
-
     REJECT = "reject"
     AUDIT_ONLY = "audit_only"
     PAPER_CANDIDATE = "paper_candidate"
@@ -20,8 +16,6 @@ class ComplementArbDecision(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class ComplementArbInput:
-    """Best YES/NO bid snapshot plus explicit cost assumptions."""
-
     venue: str
     market_id: str
     best_yes_bid: Decimal
@@ -98,8 +92,6 @@ class ComplementArbInput:
 
 @dataclass(frozen=True, slots=True)
 class ComplementArbCandidate:
-    """Offline candidate summary; not an execution instruction."""
-
     venue: str
     market_id: str
     best_yes_bid: Decimal
@@ -119,12 +111,6 @@ class ComplementArbCandidate:
 
 
 def compute_kalshi_complement_candidate(snapshot: ComplementArbInput) -> ComplementArbCandidate:
-    """Compute a same-market YES/NO complement-parity candidate.
-
-    The result is offline research metadata only. It is never an order intent
-    and it does not assert that any edge is risk-free or executable.
-    """
-
     yes_ask = ONE - snapshot.best_no_bid
     no_ask = ONE - snapshot.best_yes_bid
     gross_edge_per_contract = snapshot.best_yes_bid + snapshot.best_no_bid - ONE
@@ -181,8 +167,6 @@ def compute_canonical_yes_side_cross_candidate(
     fee_estimate: FeeEstimate | None = None,
     stale_book: bool = False,
 ) -> ComplementArbCandidate:
-    """Compute the equivalent candidate from canonical YES-side best bid/ask."""
-
     _require_decimal(best_yes_ask, field_name="best_yes_ask")
     _validate_probability_price(best_yes_ask, field_name="best_yes_ask")
     return compute_kalshi_complement_candidate(

@@ -1,5 +1,3 @@
-"""Append-chain durability, atomic checkpoints, and crash recovery."""
-
 from __future__ import annotations
 
 import hashlib
@@ -85,8 +83,6 @@ class RotationResult:
 
 
 class EvidenceSegmentWriter:
-    """Stream exact JSONL bytes while maintaining O(1) append-chain state."""
-
     def __init__(
         self,
         root: Path,

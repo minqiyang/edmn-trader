@@ -1,5 +1,3 @@
-"""Risk-gated, fake-adapter demo execution smoke infrastructure."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -24,22 +22,18 @@ STAGE5_SMOKE_MARKER = "stage5_demo_execution_smoke"
 
 
 class DemoExecutionAdapter(Protocol):
-    """Minimal adapter boundary for Stage 5 fake/offline execution tests."""
-
     def place_order(self, request: DemoExecutionRequest) -> Mapping[str, Any]:
-        """Place a demo order after risk approval."""
+        pass
 
     def cancel_order(self, request: DemoExecutionRequest) -> Mapping[str, Any]:
-        """Cancel a demo order after risk approval."""
+        pass
 
     def modify_order(self, request: DemoExecutionRequest) -> Mapping[str, Any]:
-        """Modify a demo order after risk approval."""
+        pass
 
 
 @dataclass(frozen=True, slots=True)
 class DemoExecutionConfig:
-    """Explicit demo execution configuration for Stage 5 smoke paths."""
-
     exchange: str = "kalshi_demo"
     base_url: str = KALSHI_DEMO_REST_BASE_URL
     demo_opt_in: bool = False
@@ -113,8 +107,6 @@ class DemoExecutionRequest:
         current_inventory: Decimal = ZERO,
         action: ExecutionAction = "place",
     ) -> DemoExecutionRequest:
-        """Convert a Stage 4 dry-run intent into a Stage 5 risk-gated request."""
-
         return cls(
             instrument_id=intent.instrument_id,
             action=action,
@@ -130,8 +122,6 @@ class DemoExecutionRequest:
 
 @dataclass(frozen=True, slots=True)
 class DemoExecutionResult:
-    """Result of a risk-gated demo execution attempt."""
-
     status: ExecutionStatus
     risk_decision: RiskDecision
     adapter_result: Mapping[str, Any] | None = None
@@ -140,8 +130,6 @@ class DemoExecutionResult:
 
 @dataclass(slots=True)
 class FakeDemoExecutionAdapter:
-    """Offline adapter used by tests and smoke scripts."""
-
     fail_actions: set[ExecutionAction] = field(default_factory=set)
     calls: list[tuple[ExecutionAction, DemoExecutionRequest]] = field(default_factory=list)
 
@@ -169,8 +157,6 @@ class FakeDemoExecutionAdapter:
 
 @dataclass(frozen=True, slots=True)
 class ExecutionAuditLogger:
-    """Append structured Stage 5 execution audit records as JSONL."""
-
     path: Path
 
     def log(
@@ -185,8 +171,6 @@ class ExecutionAuditLogger:
         error_reason: str | None = None,
         timestamp: datetime | None = None,
     ) -> None:
-        """Append one structured execution attempt record."""
-
         append_jsonl_record(
             self.path,
             build_execution_log_record(
@@ -210,8 +194,6 @@ def execute_demo_request(
     adapter: DemoExecutionAdapter,
     logger: ExecutionAuditLogger,
 ) -> DemoExecutionResult:
-    """Risk-check, log, and optionally send a request to the fake/demo adapter."""
-
     decision = decide_execution_risk(request=request, config=config, limits=limits)
     if not decision.approved:
         logger.log(
@@ -267,8 +249,6 @@ def decide_execution_risk(
     config: DemoExecutionConfig,
     limits: RiskLimits,
 ) -> RiskDecision:
-    """Return a deterministic pre-execution risk decision."""
-
     if request.execution_mode is ExecutionMode.LIVE_DISABLED:
         return RiskDecision(
             approved=False,
@@ -347,8 +327,6 @@ def build_execution_log_record(
     error_reason: str | None = None,
     timestamp: datetime | None = None,
 ) -> dict[str, Any]:
-    """Build a secret-free structured audit record."""
-
     observed_at = timestamp or datetime.now(UTC)
     return {
         "timestamp": observed_at,

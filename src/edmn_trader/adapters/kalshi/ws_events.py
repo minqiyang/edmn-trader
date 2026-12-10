@@ -1,5 +1,3 @@
-"""Versioned native evidence envelopes for Kalshi WebSocket messages."""
-
 from __future__ import annotations
 
 import hashlib
@@ -210,7 +208,7 @@ class LegacyCompatibilityStatus(StrEnum):
 
 
 class KalshiWsSchemaCompatibilityError(ValueError):
-    """Raised when a raw row uses an unsupported explicit schema."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -466,8 +464,6 @@ class KalshiWsRawEvent:
 
 @dataclass(frozen=True, slots=True)
 class LegacyKalshiWsRawEvent:
-    """Explicit compatibility view for pre-v2 rows with local-only ordering."""
-
     campaign_id: str
     requested_market_tickers: tuple[str, ...]
     local_row_index: int
@@ -506,8 +502,6 @@ class LegacyKalshiWsRawEvent:
 def parse_kalshi_ws_raw_record(
     record: Mapping[str, Any],
 ) -> KalshiWsRawEvent | LegacyKalshiWsRawEvent:
-    """Parse v2 rows or expose legacy rows without inventing native sequence data."""
-
     if "schema_version" in record:
         schema_version = record.get("schema_version")
         if schema_version != KALSHI_WS_RAW_SCHEMA_VERSION:
@@ -550,8 +544,6 @@ class NormalizedNativeEnvelope:
 
 
 def normalize_native_envelope(payload: Mapping[str, Any]) -> NormalizedNativeEnvelope:
-    """Resolve duplicated routing fields without silent precedence."""
-
     native_type, type_source, rejection = _coherent_field(payload, "type", str)
     channel, channel_source, channel_rejection = _coherent_field(
         payload, "channel", str
@@ -645,8 +637,6 @@ class _SubscriptionBinding:
 
 
 class KalshiWsIntegrityTracker:
-    """Assign local transport context without asserting native continuity."""
-
     def __init__(
         self,
         *,
@@ -1034,8 +1024,6 @@ class KalshiWsIntegrityTracker:
 
 
 def payload_sha256(payload: Mapping[str, Any]) -> str:
-    """Hash canonical UTF-8 JSON for the exact parsed native payload."""
-
     validate_no_secret_payload(payload)
     validate_no_private_account_payload(payload)
     encoded = json.dumps(

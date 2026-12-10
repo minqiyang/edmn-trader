@@ -1,5 +1,3 @@
-"""Kalshi Demo read-only recorder guarded by explicit opt-in."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,13 +15,11 @@ from edmn_trader.data.snapshots import MarketDataSnapshot, write_snapshots
 
 
 class KalshiReadOnlyOptInRequired(KalshiConfigurationError):
-    """Raised when live read-only recording is requested without explicit opt-in."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class KalshiReadOnlyRecorderConfig:
-    """Config for one guarded Kalshi Demo read-only orderbook capture."""
-
     ticker: str
     events_output_path: Path
     snapshots_output_path: Path
@@ -49,8 +45,6 @@ class KalshiReadOnlyRecorderConfig:
 
 @dataclass(frozen=True, slots=True)
 class KalshiReadOnlyRecorderResult:
-    """Summary of one read-only recorder capture."""
-
     events_written: int
     snapshots_written: int
     data_quality_flags: tuple[str, ...]
@@ -61,8 +55,6 @@ def record_kalshi_readonly_orderbook(
     *,
     client: KalshiDemoMarketDataClient | None = None,
 ) -> KalshiReadOnlyRecorderResult:
-    """Record one Kalshi Demo orderbook into raw event and normalized snapshot JSONL."""
-
     if not config.live_readonly_opt_in:
         msg = "Kalshi read-only recorder requires --live-readonly-opt-in"
         raise KalshiReadOnlyOptInRequired(msg)
