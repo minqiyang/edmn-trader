@@ -1,5 +1,3 @@
-"""Disabled private live execution gate for the public repository."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,8 +16,6 @@ PRIVATE_LIVE_PREREQUISITES_UNMET = (
 
 @dataclass(frozen=True, slots=True)
 class PrivateLiveGateDecision:
-    """Public-repo live gate state. It never authorizes execution."""
-
     status: Literal["disabled"] = "disabled"
     reason: str = "public repository live execution is disabled"
     prerequisites_unmet: tuple[str, ...] = PRIVATE_LIVE_PREREQUISITES_UNMET
@@ -41,6 +37,4 @@ class PrivateLiveGateDecision:
 
 
 def attempt_private_live_execution() -> PrivateLiveGateDecision:
-    """Fail closed for any public-repo live execution attempt."""
-
     return PrivateLiveGateDecision()

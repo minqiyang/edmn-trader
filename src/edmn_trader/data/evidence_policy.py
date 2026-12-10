@@ -1,5 +1,3 @@
-"""Reviewed prospective thresholds for D2 runtime evidence."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

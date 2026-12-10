@@ -1,5 +1,3 @@
-"""Exchange-agnostic equities research data models."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,8 +6,6 @@ from decimal import Decimal
 
 @dataclass(frozen=True, slots=True)
 class EquityFundamentalFact:
-    """One normalized public fundamentals fact for equities research."""
-
     cik: str
     entity_name: str
     taxonomy: str

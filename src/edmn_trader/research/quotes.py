@@ -1,5 +1,3 @@
-"""Dry-run quote generation from fair value and replayed orderbooks."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,8 +15,6 @@ DRY_RUN_LIMITATION = "dry-run only; no execution or order placement"
 
 @dataclass(frozen=True, slots=True)
 class QuoteEngineConfig:
-    """Deterministic dry-run quote engine parameters."""
-
     tick_size: Decimal = Decimal("0.0001")
     default_spread: Decimal = Decimal("0.0200")
     min_spread: Decimal = Decimal("0.0001")
@@ -72,8 +68,6 @@ class QuoteEngineConfig:
 
 @dataclass(frozen=True, slots=True)
 class DryRunOrderIntent:
-    """Non-executable order candidate for dry-run inspection."""
-
     instrument_id: str
     side: Literal["buy", "sell"]
     price: Decimal
@@ -104,8 +98,6 @@ class DryRunOrderIntent:
 
 @dataclass(frozen=True, slots=True)
 class DryRunQuoteResult:
-    """Dry-run quote result and diagnostics for one book."""
-
     instrument_id: str
     fair_value: Decimal
     adjusted_fair_value: Decimal
@@ -126,8 +118,6 @@ class DryRunQuoteResult:
 
 
 class DryRunQuoteEngine:
-    """Generate non-executable quote candidates from normalized orderbooks."""
-
     def __init__(
         self,
         *,
@@ -138,8 +128,6 @@ class DryRunQuoteEngine:
         self.fair_value_model = fair_value_model or MidpointFairValueModel()
 
     def quote(self, book: NormalizedOrderBook, *, inventory: Decimal = ZERO) -> DryRunQuoteResult:
-        """Generate a dry-run two-sided quote for a normalized orderbook."""
-
         if not isinstance(inventory, Decimal):
             msg = "inventory must be a Decimal"
             raise TypeError(msg)

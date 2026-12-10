@@ -1,5 +1,3 @@
-"""Deterministic replay cursor over offline market-data snapshots."""
-
 from __future__ import annotations
 
 import warnings
@@ -13,13 +11,11 @@ from edmn_trader.data.snapshots import MarketDataSnapshot, read_snapshots
 
 
 class ReplayOrderingError(ValueError):
-    """Raised when strict replay sees out-of-order observed timestamps."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class ReplayMetrics:
-    """Book metrics exposed for one replayed snapshot."""
-
     exchange: str
     ticker: str
     observed_at: datetime
@@ -54,32 +50,24 @@ class ReplayMetrics:
 
 @dataclass(frozen=True, slots=True)
 class ReplayFrame:
-    """One replay cursor frame with its source snapshot and derived metrics."""
-
     sequence: int
     snapshot: MarketDataSnapshot
     metrics: ReplayMetrics
 
 
 class ReplaySession:
-    """A deterministic replay session over a snapshot sequence."""
-
     def __init__(self, snapshots: list[MarketDataSnapshot], *, strict: bool = True) -> None:
         self.strict = strict
         self.snapshots = _prepare_snapshots(snapshots, strict=strict)
 
     @classmethod
     def from_path(cls, path: Path, *, strict: bool = True) -> ReplaySession:
-        """Load snapshots from JSONL and create a replay session."""
-
         return cls(read_snapshots(path), strict=strict)
 
     def __iter__(self) -> Iterator[ReplayFrame]:
         return iter(self.frames())
 
     def frames(self) -> list[ReplayFrame]:
-        """Return replay frames with deterministic sequence numbers."""
-
         return [
             ReplayFrame(
                 sequence=index,
@@ -90,8 +78,6 @@ class ReplaySession:
         ]
 
     def metrics(self) -> list[ReplayMetrics]:
-        """Return replay metrics for all snapshots."""
-
         return [frame.metrics for frame in self.frames()]
 
 

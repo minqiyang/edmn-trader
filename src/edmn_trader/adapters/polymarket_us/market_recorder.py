@@ -1,5 +1,3 @@
-"""Polymarket US market-channel recorder guarded by explicit opt-in."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,13 +16,11 @@ from edmn_trader.data.snapshots import MarketDataSnapshot, write_snapshots
 
 
 class PolymarketUSReadOnlyOptInRequired(PolymarketUSConfigurationError):
-    """Raised when market-channel recording is requested without explicit opt-in."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class PolymarketUSMarketRecorderConfig:
-    """Config for one guarded Polymarket US market-channel capture."""
-
     slug: str
     events_output_path: Path
     snapshots_output_path: Path
@@ -49,8 +45,6 @@ class PolymarketUSMarketRecorderConfig:
 
 @dataclass(frozen=True, slots=True)
 class PolymarketUSMarketRecorderResult:
-    """Summary of one market-channel recorder capture."""
-
     events_written: int
     snapshots_written: int
     data_quality_flags: tuple[str, ...]
@@ -61,8 +55,6 @@ def record_polymarket_us_market_channel(
     *,
     client: PolymarketUSMarketDataClient | None = None,
 ) -> PolymarketUSMarketRecorderResult:
-    """Record one Polymarket US market-channel book into event and snapshot JSONL."""
-
     if not config.live_readonly_opt_in:
         msg = "Polymarket US market recorder requires --live-readonly-opt-in"
         raise PolymarketUSReadOnlyOptInRequired(msg)

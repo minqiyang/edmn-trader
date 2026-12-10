@@ -1,5 +1,3 @@
-"""Risk-gated demo execution smoke-test infrastructure."""
-
 from edmn_trader.execution.demo import (
     DemoExecutionConfig,
     DemoExecutionRequest,

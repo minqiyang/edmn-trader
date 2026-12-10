@@ -1,5 +1,3 @@
-"""Guarded Kalshi Demo submission preview connector."""
-
 from __future__ import annotations
 
 import os
@@ -42,13 +40,11 @@ _SECRET_KEY_PARTS = (
 
 
 class KalshiDemoConnectorError(Exception):
-    """Raised when guarded Kalshi Demo preview/submission cannot proceed."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoConnectorConfig:
-    """Config for guarded Kalshi Demo request previews and mocked submissions."""
-
     time_in_force: KalshiDemoTimeInForce = "fok"
     submit_opt_in: bool = False
     base_url: str = KALSHI_DEMO_REST_BASE_URL
@@ -74,8 +70,6 @@ class KalshiDemoConnectorConfig:
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoRequestPreview:
-    """One demo request preview; still not an executable order intent."""
-
     method: str
     path: str
     body: Mapping[str, object]
@@ -92,8 +86,6 @@ class KalshiDemoRequestPreview:
 
 @dataclass(frozen=True, slots=True)
 class KalshiDemoConnectorResult:
-    """Result of one guarded preview or submit attempt."""
-
     status: KalshiDemoSubmissionStatus
     proposal_id: str
     candidate_hash: str
@@ -138,8 +130,6 @@ def preview_or_submit_kalshi_demo(
     credential_loader: CredentialLoader | None = None,
     http_client: httpx.Client | None = None,
 ) -> KalshiDemoConnectorResult:
-    """Build a guarded Kalshi Demo dry-run preview, or submit with explicit opt-in."""
-
     observed_at = now or datetime.now(UTC)
     _require_timezone(observed_at, field_name="now")
     proposal_id, candidate_hash, market_id = _validate_proposal(proposal_record)
@@ -252,14 +242,10 @@ def preview_or_submit_kalshi_demo(
 
 
 def write_kalshi_demo_result_jsonl(path: Path, result: KalshiDemoConnectorResult) -> None:
-    """Write one deterministic preview/submission result JSONL file."""
-
     write_jsonl_records(path, [result.to_record()])
 
 
 def load_kalshi_demo_auth_headers_from_env() -> Mapping[str, str]:
-    """Load Demo auth headers from environment names without logging values."""
-
     required = {
         "KALSHI-ACCESS-KEY": "KALSHI_DEMO_ACCESS_KEY",
         "KALSHI-ACCESS-SIGNATURE": "KALSHI_DEMO_ACCESS_SIGNATURE",

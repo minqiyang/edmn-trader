@@ -1,5 +1,3 @@
-"""Kalshi Demo adapter helpers."""
-
 from edmn_trader.adapters.kalshi.client import (
     KALSHI_DEMO_REST_BASE_URL,
     KalshiClientError,

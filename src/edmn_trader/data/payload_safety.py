@@ -1,5 +1,3 @@
-"""Shared checks for raw exchange payloads."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -52,8 +50,6 @@ _PRIVATE_ACCOUNT_PREFIXES = (
 
 
 def validate_no_secret_payload(value: Mapping[str, Any], *, path: str = "payload") -> None:
-    """Reject secret-like keys before payloads are written to repo JSONL."""
-
     for key, item in value.items():
         key_text = str(key).lower()
         if any(forbidden in key_text for forbidden in _FORBIDDEN_RAW_KEY_PARTS):
@@ -67,8 +63,6 @@ def validate_no_private_account_payload(
     *,
     path: str = "payload",
 ) -> None:
-    """Reject private account/order/fill fields from public market-data evidence."""
-
     for key, item in value.items():
         key_text = str(key).lower()
         if key_text in _PRIVATE_ACCOUNT_KEYS or key_text.startswith(

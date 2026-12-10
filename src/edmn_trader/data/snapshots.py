@@ -1,5 +1,3 @@
-"""Snapshot models and JSONL persistence for offline market-data replay."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
@@ -24,8 +22,6 @@ SourceType = Literal["fixture", "rest", "manual"]
 
 @dataclass(frozen=True, slots=True)
 class MarketDataSnapshot:
-    """One recorded market-data snapshot for deterministic offline replay."""
-
     exchange: str
     ticker: str
     observed_at: datetime
@@ -58,8 +54,6 @@ class MarketDataSnapshot:
 
     @classmethod
     def from_record(cls, record: Mapping[str, Any]) -> MarketDataSnapshot:
-        """Build a snapshot from one JSON object record."""
-
         return cls(
             schema_version=_expect_int(record, "schema_version"),
             exchange=_expect_str(record, "exchange"),
@@ -76,8 +70,6 @@ class MarketDataSnapshot:
         )
 
     def to_record(self) -> dict[str, Any]:
-        """Return a JSON-serializable snapshot record."""
-
         return {
             "schema_version": self.schema_version,
             "exchange": self.exchange,
@@ -93,26 +85,18 @@ class MarketDataSnapshot:
 
 
 def read_snapshots(path: Path) -> list[MarketDataSnapshot]:
-    """Read all market-data snapshots from a JSONL file."""
-
     return [MarketDataSnapshot.from_record(record) for record in read_jsonl_records(path)]
 
 
 def write_snapshots(path: Path, snapshots: Iterable[MarketDataSnapshot]) -> None:
-    """Write snapshots to a JSONL file, replacing any existing file."""
-
     write_jsonl_records(path, (snapshot.to_record() for snapshot in snapshots))
 
 
 def append_snapshot(path: Path, snapshot: MarketDataSnapshot) -> None:
-    """Append one snapshot to a JSONL file."""
-
     append_jsonl_record(path, snapshot.to_record())
 
 
 def append_snapshots(path: Path, snapshots: Iterable[MarketDataSnapshot]) -> None:
-    """Append snapshots to a JSONL file."""
-
     append_jsonl_records(path, (snapshot.to_record() for snapshot in snapshots))
 
 

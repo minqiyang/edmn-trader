@@ -1,5 +1,3 @@
-"""Venue fee estimate scaffolds for offline research."""
-
 from edmn_trader.fees.base import (
     FeeEstimate,
     FeeEstimateStatus,

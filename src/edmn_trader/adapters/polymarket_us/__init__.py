@@ -1,5 +1,3 @@
-"""Polymarket US public market-data adapter."""
-
 from edmn_trader.adapters.polymarket_us.client import (
     POLYMARKET_US_PUBLIC_BASE_URL,
     PolymarketUSClientError,

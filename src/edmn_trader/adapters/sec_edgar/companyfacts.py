@@ -1,5 +1,3 @@
-"""SEC EDGAR companyfacts normalization helpers."""
-
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
@@ -9,12 +7,10 @@ from edmn_trader.research.equities import EquityFundamentalFact
 
 
 class SecEdgarResponseError(ValueError):
-    """Raised when an SEC EDGAR public response cannot be normalized."""
+    pass
 
 
 def normalize_sec_company_facts(raw: dict[str, Any]) -> tuple[EquityFundamentalFact, ...]:
-    """Normalize SEC companyfacts JSON into exchange-agnostic research facts."""
-
     cik = _format_cik(raw.get("cik"))
     entity_name = _require_str(raw.get("entityName"), field_name="entityName")
     facts = raw.get("facts")

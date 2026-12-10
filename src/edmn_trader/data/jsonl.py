@@ -1,5 +1,3 @@
-"""Decimal-safe JSON Lines helpers."""
-
 from __future__ import annotations
 
 import json
@@ -12,8 +10,6 @@ from typing import Any
 
 
 class JSONLDecodeError(ValueError):
-    """Raised when a JSONL file contains malformed JSON or non-object records."""
-
     def __init__(self, path: Path, line_number: int, reason: str) -> None:
         self.path = path
         self.line_number = line_number
@@ -22,8 +18,6 @@ class JSONLDecodeError(ValueError):
 
 
 def read_jsonl_records(path: Path) -> Iterator[dict[str, Any]]:
-    """Yield object records from a JSONL file."""
-
     with path.open("r", encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
             if not line.strip():
@@ -40,8 +34,6 @@ def read_jsonl_records(path: Path) -> Iterator[dict[str, Any]]:
 
 
 def write_jsonl_records(path: Path, records: Iterable[Mapping[str, Any]]) -> None:
-    """Write JSONL records, replacing any existing file."""
-
     _ensure_parent(path)
     with path.open("w", encoding="utf-8", newline="\n") as handle:
         for record in records:
@@ -49,14 +41,10 @@ def write_jsonl_records(path: Path, records: Iterable[Mapping[str, Any]]) -> Non
 
 
 def append_jsonl_record(path: Path, record: Mapping[str, Any]) -> None:
-    """Append one JSONL record."""
-
     append_jsonl_records(path, [record])
 
 
 def append_jsonl_records(path: Path, records: Iterable[Mapping[str, Any]]) -> None:
-    """Append JSONL records, creating the file and parent directories if needed."""
-
     _ensure_parent(path)
     with path.open("a", encoding="utf-8", newline="\n") as handle:
         for record in records:

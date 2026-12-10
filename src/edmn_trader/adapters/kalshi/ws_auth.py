@@ -1,5 +1,3 @@
-"""Kalshi Demo WebSocket read-only authentication helpers."""
-
 from __future__ import annotations
 
 import base64
@@ -19,8 +17,6 @@ KALSHI_DEMO_PRIVATE_KEY_PATH_ENV = "KALSHI_DEMO_PRIVATE_KEY_PATH"
 
 
 class KalshiWsAuthBlocked(Exception):
-    """Raised when read-only WebSocket auth cannot be prepared safely."""
-
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(code)
@@ -28,8 +24,6 @@ class KalshiWsAuthBlocked(Exception):
 
 @dataclass(frozen=True, slots=True)
 class KalshiWsAuthConfig:
-    """Environment-loaded read-only WebSocket credential pointers."""
-
     api_key_id: str
     private_key_path: Path
 

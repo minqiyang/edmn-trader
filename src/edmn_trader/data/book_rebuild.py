@@ -1,5 +1,3 @@
-"""Rebuild normalized order books from recorded read-only market-data events."""
-
 from __future__ import annotations
 
 import hashlib
@@ -19,13 +17,11 @@ DEFAULT_MAX_STALENESS = timedelta(seconds=30)
 
 
 class UnsupportedLiveEventError(ValueError):
-    """Raised when a recorded event cannot be rebuilt into an order book."""
+    pass
 
 
 @dataclass(frozen=True, slots=True)
 class BookRebuildFrame:
-    """One rebuilt book with deterministic state hash and consistency flags."""
-
     event: LiveMarketDataEvent
     snapshot: MarketDataSnapshot
     book_hash: str
@@ -46,8 +42,6 @@ class BookRebuildFrame:
 
 @dataclass(frozen=True, slots=True)
 class BookRebuildReport:
-    """Summary of a recorded-event rebuild pass."""
-
     frames: tuple[BookRebuildFrame, ...]
 
     @property
@@ -76,8 +70,6 @@ def rebuild_orderbooks_from_events(
     *,
     max_staleness: timedelta = DEFAULT_MAX_STALENESS,
 ) -> BookRebuildReport:
-    """Rebuild full-book event payloads into snapshots and consistency frames."""
-
     frames: list[BookRebuildFrame] = []
     last_sequence_by_book: dict[tuple[str, str, str], int] = {}
     last_observed_by_book: dict[tuple[str, str, str], datetime] = {}

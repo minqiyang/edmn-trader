@@ -1,5 +1,3 @@
-"""Venue-neutral fee estimate objects."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,8 +8,6 @@ from edmn_trader.core.models import ZERO
 
 
 class FeeEstimateStatus(StrEnum):
-    """How usable a fee estimate is for paper-candidate decisions."""
-
     SUPPLIED = "supplied"
     MISSING = "missing"
     UNKNOWN = "unknown"
@@ -19,8 +15,6 @@ class FeeEstimateStatus(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class FeeEstimate:
-    """Explicit fee estimate for one venue."""
-
     venue: str
     status: FeeEstimateStatus
     fee_per_contract: Decimal | None

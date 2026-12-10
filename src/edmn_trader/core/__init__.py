@@ -1,5 +1,3 @@
-"""Exchange-agnostic trading-domain models."""
-
 from edmn_trader.core.models import (
     ExecutionMode,
     Instrument,

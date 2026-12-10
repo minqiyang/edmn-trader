@@ -1,5 +1,3 @@
-"""Polymarket US market-book normalization helpers."""
-
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
@@ -11,16 +9,14 @@ ZERO = Decimal("0")
 
 
 class PolymarketUSResponseError(ValueError):
-    """Raised when a Polymarket US public response cannot be normalized."""
+    pass
 
 
 class PolymarketUSEmptyOrderBookError(PolymarketUSResponseError):
-    """Raised when a public market book has no bid or offer levels."""
+    pass
 
 
 def normalize_polymarket_us_market_book(raw: dict[str, Any]) -> NormalizedOrderBook:
-    """Normalize a Polymarket US public market book into the canonical book."""
-
     market_data = raw.get("marketData")
     if not isinstance(market_data, dict):
         msg = "Polymarket US payload must contain a marketData object"

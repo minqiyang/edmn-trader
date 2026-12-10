@@ -1,5 +1,3 @@
-"""Read-only SEC EDGAR public fundamentals client."""
-
 from __future__ import annotations
 
 from typing import Any, Self
@@ -16,16 +14,14 @@ SEC_EDGAR_DATA_BASE_URL = "https://data.sec.gov"
 
 
 class SecEdgarClientError(Exception):
-    """Base class for SEC EDGAR adapter client errors."""
+    pass
 
 
 class SecEdgarConfigurationError(SecEdgarClientError):
-    """Raised when client configuration leaves the public fundamentals boundary."""
+    pass
 
 
 class SecEdgarHTTPError(SecEdgarClientError):
-    """Raised for non-success HTTP status codes from SEC EDGAR."""
-
     def __init__(self, *, status_code: int, path: str, body: str) -> None:
         self.status_code = status_code
         self.path = path
@@ -34,8 +30,6 @@ class SecEdgarHTTPError(SecEdgarClientError):
 
 
 class SecEdgarCompanyFactsClient:
-    """Guarded read-only client for SEC EDGAR companyfacts endpoints."""
-
     def __init__(
         self,
         *,
@@ -59,14 +53,10 @@ class SecEdgarCompanyFactsClient:
         self.close()
 
     def close(self) -> None:
-        """Close the underlying HTTP client when this instance owns it."""
-
         if self._owns_client:
             self._client.close()
 
     def get_company_facts(self, cik: str) -> tuple[EquityFundamentalFact, ...]:
-        """Return normalized public SEC companyfacts for one CIK."""
-
         payload = self._get_json(f"/api/xbrl/companyfacts/CIK{_format_cik(cik)}.json")
         return normalize_sec_company_facts(payload)
 

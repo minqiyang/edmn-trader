@@ -1,5 +1,3 @@
-"""Offline complement-arbitrage candidate models."""
-
 from edmn_trader.arb.approval import (
     ManualApprovalDecision,
     PendingManualApproval,

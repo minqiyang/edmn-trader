@@ -1,5 +1,3 @@
-"""Read-only Kalshi Demo REST market-data client."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -27,16 +25,14 @@ _MARKET_STATUS_MAP = {
 
 
 class KalshiClientError(Exception):
-    """Base class for Kalshi adapter client errors."""
+    pass
 
 
 class KalshiConfigurationError(KalshiClientError):
-    """Raised when client configuration would leave the allowed demo boundary."""
+    pass
 
 
 class KalshiHTTPError(KalshiClientError):
-    """Raised for non-success HTTP status codes from Kalshi Demo."""
-
     def __init__(self, *, status_code: int, path: str, body: str) -> None:
         self.status_code = status_code
         self.path = path
@@ -45,16 +41,14 @@ class KalshiHTTPError(KalshiClientError):
 
 
 class KalshiResponseError(KalshiClientError):
-    """Raised when a Kalshi Demo response cannot be decoded or validated."""
+    pass
 
 
 class KalshiEmptyOrderBookError(KalshiResponseError):
-    """Raised when a read-only orderbook response contains no YES or NO levels."""
+    pass
 
 
 class KalshiDemoMarketDataClient:
-    """Guarded read-only client for public Kalshi Demo market-data endpoints."""
-
     def __init__(
         self,
         *,
@@ -78,8 +72,6 @@ class KalshiDemoMarketDataClient:
         self.close()
 
     def close(self) -> None:
-        """Close the underlying HTTP client when this instance owns it."""
-
         if self._owns_client:
             self._client.close()
 
@@ -91,8 +83,6 @@ class KalshiDemoMarketDataClient:
         status: str | None = None,
         mve_filter: str | None = None,
     ) -> dict[str, Any]:
-        """Return public Kalshi Demo market metadata."""
-
         if limit <= 0:
             msg = "limit must be positive"
             raise ValueError(msg)
@@ -112,15 +102,11 @@ class KalshiDemoMarketDataClient:
         return payload
 
     def get_market(self, ticker: str) -> dict[str, Any]:
-        """Return one public Kalshi Demo market record."""
-
         clean_ticker = _validate_ticker(ticker)
         payload = self._get_json(f"/markets/{quote(clean_ticker, safe='')}", params={})
         return _object_payload(payload, key="market", resource="market")
 
     def get_event(self, event_ticker: str) -> dict[str, Any]:
-        """Return one public Kalshi Demo event record."""
-
         clean_ticker = _validate_ticker(event_ticker)
         payload = self._get_json(f"/events/{quote(clean_ticker, safe='')}", params={})
         return _object_payload(payload, key="event", resource="event")
@@ -132,8 +118,6 @@ class KalshiDemoMarketDataClient:
         cursor: str | None = None,
         status: str | None = None,
     ) -> dict[str, Any]:
-        """Return one documented page of public Demo event metadata."""
-
         if limit < 1 or limit > 200:
             raise ValueError("limit must be between 1 and 200")
         payload = self._get_json(
@@ -144,8 +128,6 @@ class KalshiDemoMarketDataClient:
         return payload
 
     def get_market_orderbook(self, ticker: str, *, depth: int | None = None) -> dict[str, Any]:
-        """Return the raw fixed-point orderbook for one Kalshi Demo market."""
-
         clean_ticker = _validate_ticker(ticker)
         if depth is not None and depth < 0:
             msg = "depth must be non-negative"
@@ -164,8 +146,6 @@ class KalshiDemoMarketDataClient:
         *,
         depth: int | None = None,
     ) -> NormalizedOrderBook:
-        """Return a canonical YES-side orderbook for one Kalshi Demo market."""
-
         clean_ticker = _validate_ticker(ticker)
         payload = self.get_market_orderbook(clean_ticker, depth=depth)
         payload_with_ticker = dict(payload)
@@ -205,8 +185,6 @@ class KalshiDemoMarketDataClient:
 def normalize_kalshi_market_metadata(
     market: Mapping[str, object],
 ) -> dict[str, object]:
-    """Normalize REST lifecycle status while preserving the exchange value."""
-
     normalized = dict(market)
     raw_status = str(market.get("status") or "").strip().lower()
     normalized["raw_status"] = raw_status or None
@@ -252,8 +230,6 @@ def validate_kalshi_market_identity(
     *,
     expected: object | None = None,
 ) -> str:
-    """Return one exact, internally consistent market identity."""
-
     supplied = [
         (key, market.get(key))
         for key in ("ticker", "market_ticker")

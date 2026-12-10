@@ -1,5 +1,3 @@
-"""D2A-D2D runtime evidence assembly for Kalshi Demo read-only WebSockets."""
-
 from __future__ import annotations
 
 import hashlib
@@ -362,8 +360,6 @@ def write_d2_runtime_preflight_block(
     selected_market_metadata: Mapping[str, object] | None = None,
     selected_market_selection: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
-    """Record a D2-versioned preflight block without opening a transport."""
-
     _require_aware(started_at_utc, "started_at_utc")
     root = Path(output_dir)
     _require_empty_runtime_root(root)
@@ -478,8 +474,6 @@ def write_d2_runtime_preflight_block(
 
 
 class RuntimeEvidenceSession:
-    """Persist and summarize one D2 read-only runtime without collapsing evidence."""
-
     def __init__(
         self,
         *,
@@ -3734,8 +3728,6 @@ def recover_d2_runtime_artifacts(
     *,
     recovered_at_utc: datetime,
 ) -> dict[str, object]:
-    """Close one crashed open D2 segment; never auto-resume the campaign."""
-
     _require_aware(recovered_at_utc, "recovered_at_utc")
     root = Path(input_dir).resolve()
     summary_path = _runtime_metadata_path(root, "campaign_summary.json")

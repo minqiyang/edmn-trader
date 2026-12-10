@@ -1,5 +1,3 @@
-"""Fixture-first public trade, lifecycle, and connection evidence."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
@@ -417,8 +415,6 @@ def validate_rest_lifecycle_identity(
     selected_market_ticker: str,
     selected_event_ticker: str | None = None,
 ) -> None:
-    """Require one lifecycle observation to retain its exact runtime pin."""
-
     try:
         selected_identity = validate_kalshi_identifier(selected_market_ticker)
         validate_kalshi_market_identity(
