@@ -6,6 +6,7 @@ from decimal import Decimal
 from edmn_trader.arb.risk import (
     ComplementRiskInput,
     evaluate_complement_risk,
+    risk_input_from_record,
     write_complement_risk_jsonl,
     write_complement_risk_markdown,
 )
@@ -118,6 +119,71 @@ def test_risk_cli_reads_local_fixture_only(tmp_path) -> None:
     [record] = list(read_jsonl_records(jsonl_path))
     assert record["decision"] == "manual_review_required"
     assert "risk_decision_count: 1" in markdown_path.read_text(encoding="utf-8")
+
+
+def test_negative_and_boundary_net_edge_are_rejected_not_raised() -> None:
+    negative = evaluate_complement_risk(_risk_input(net_edge_per_contract=Decimal("-0.0100")))
+    at_minimum = evaluate_complement_risk(
+        _risk_input(
+            net_edge_per_contract=Decimal("0.0100"),
+            minimum_net_edge_per_contract=Decimal("0.0100"),
+        )
+    )
+
+    assert negative.decision == "reject"
+    assert negative.reasons == ("manual_approval_required", "insufficient_net_edge")
+    assert at_minimum.decision == "reject"
+    assert at_minimum.reasons == ("manual_approval_required", "insufficient_net_edge")
+
+
+def test_risk_cli_writes_every_decision_when_one_check_has_negative_edge(tmp_path) -> None:
+    fixture = tmp_path / "risk_checks.json"
+    jsonl_path = tmp_path / "risk.jsonl"
+    negative = {**_risk_input_record(), "net_edge_per_contract": "-0.0100"}
+    fixture.write_text(
+        json.dumps({"checks": [_risk_input_record(), negative]}),
+        encoding="utf-8",
+    )
+
+    run(
+        input_path=fixture,
+        jsonl_output_path=jsonl_path,
+        markdown_output_path=tmp_path / "risk.md",
+    )
+
+    records = list(read_jsonl_records(jsonl_path))
+    assert [record["decision"] for record in records] == ["manual_review_required", "reject"]
+
+
+def test_book_state_and_depth_flags_are_rejected() -> None:
+    decision = evaluate_complement_risk(
+        _risk_input(data_quality_flags=("invalid_book_state", "insufficient_depth"))
+    )
+    out_of_order = evaluate_complement_risk(_risk_input(data_quality_flags=("out_of_order",)))
+
+    assert decision.decision == "reject"
+    assert decision.reasons == (
+        "manual_approval_required",
+        "invalid_book_state",
+        "insufficient_depth",
+    )
+    assert out_of_order.decision == "reject"
+    assert "invalid_book_state" in out_of_order.reasons
+
+
+def test_candidate_decision_must_be_paper_candidate_when_supplied() -> None:
+    rejected = risk_input_from_record({**_risk_input_record(), "candidate_decision": "reject"})
+    accepted = risk_input_from_record(
+        {**_risk_input_record(), "candidate_decision": "paper_candidate"}
+    )
+
+    rejected_decision = evaluate_complement_risk(rejected)
+    accepted_decision = evaluate_complement_risk(accepted)
+
+    assert rejected_decision.decision == "reject"
+    assert "candidate_not_paper_candidate" in rejected_decision.reasons
+    assert accepted_decision.decision == "manual_review_required"
+    assert evaluate_complement_risk(_risk_input()).decision == "manual_review_required"
 
 
 def test_negative_risk_limits_are_rejected() -> None:

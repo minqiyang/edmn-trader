@@ -28,6 +28,7 @@ class ComplementRiskInput:
     data_quality_flags: tuple[str, ...] = ()
     reconciliation_mismatch_count: int = 0
     kill_switch_active: bool = False
+    candidate_decision: str | None = None
 
     def __post_init__(self) -> None:
         if not self.proposal_id:
@@ -39,8 +40,10 @@ class ComplementRiskInput:
         if self.fee_status not in {"supplied", "missing", "unknown"}:
             msg = "fee_status must be supplied, missing, or unknown"
             raise ValueError(msg)
+        if not isinstance(self.net_edge_per_contract, Decimal):
+            msg = "net_edge_per_contract must be a Decimal"
+            raise TypeError(msg)
         for field_name in (
-            "net_edge_per_contract",
             "minimum_net_edge_per_contract",
             "projected_exposure",
             "max_exposure",
@@ -90,11 +93,20 @@ def evaluate_complement_risk(risk_input: ComplementRiskInput) -> ComplementRiskD
         reasons.append("stale_data")
     if "sequence_gap" in flags or "data_gap" in flags:
         reasons.append("data_gap")
+    if "invalid_book_state" in flags or "out_of_order" in flags:
+        reasons.append("invalid_book_state")
+    if "insufficient_depth" in flags:
+        reasons.append("insufficient_depth")
+    if (
+        risk_input.candidate_decision is not None
+        and risk_input.candidate_decision != "paper_candidate"
+    ):
+        reasons.append("candidate_not_paper_candidate")
     if risk_input.fee_status == "missing":
         reasons.append("missing_fee_model")
     elif risk_input.fee_status == "unknown":
         reasons.append("unknown_fee_model")
-    if risk_input.net_edge_per_contract < risk_input.minimum_net_edge_per_contract:
+    if risk_input.net_edge_per_contract <= risk_input.minimum_net_edge_per_contract:
         reasons.append("insufficient_net_edge")
     if risk_input.projected_exposure > risk_input.max_exposure:
         reasons.append("exposure_limit_breach")
@@ -151,6 +163,7 @@ def risk_input_from_record(record: dict[str, object]) -> ComplementRiskInput:
         max_daily_loss=_decimal(record, "max_daily_loss"),
         reconciliation_mismatch_count=_int(record, "reconciliation_mismatch_count"),
         kill_switch_active=_bool(record, "kill_switch_active"),
+        candidate_decision=_optional_str(record, "candidate_decision"),
     )
 
 
@@ -188,6 +201,12 @@ def _expect_str(record: dict[str, object], field_name: str) -> str:
         msg = f"{field_name} must be a non-empty string"
         raise ValueError(msg)
     return value
+
+
+def _optional_str(record: dict[str, object], field_name: str) -> str | None:
+    if record.get(field_name) is None:
+        return None
+    return _expect_str(record, field_name)
 
 
 def _decimal(record: dict[str, object], field_name: str) -> Decimal:
