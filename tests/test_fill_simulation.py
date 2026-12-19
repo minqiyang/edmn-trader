@@ -14,6 +14,7 @@ from edmn_trader.arb.fill_simulation import (
     write_fill_simulation_jsonl,
     write_fill_simulation_markdown,
 )
+from edmn_trader.fees.base import unknown_fee_estimate
 from edmn_trader.scripts.simulate_taker_fill import run
 
 
@@ -157,6 +158,76 @@ def test_cli_runs_from_local_fixture_only(tmp_path) -> None:
         "offline_taker_fill_simulation"
     )
     assert "simulations: 1" in markdown.read_text(encoding="utf-8")
+
+
+def test_cli_keeps_a_missing_fee_missing_and_flags_the_simulation(tmp_path) -> None:
+    fixture = tmp_path / "scenario.json"
+    output = tmp_path / "fills.jsonl"
+    fixture.write_text(
+        json.dumps(
+            {
+                "venue": "kalshi_demo",
+                "market_id": "TEST-MARKET",
+                "best_yes_bid": "0.5300",
+                "best_no_bid": "0.5200",
+                "yes_bid_size": "5",
+                "no_bid_size": "5",
+                "policy": "fok",
+                "target_size": "5",
+                "yes_available_size": "5",
+                "no_available_size": "5",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    [result] = run(
+        input_path=fixture,
+        jsonl_output_path=output,
+        markdown_output_path=tmp_path / "fills.md",
+    )
+
+    assert "missing_fee_model" in result.flags
+    assert "missing_fee_model" in json.loads(output.read_text(encoding="utf-8"))["flags"]
+
+
+def test_simulation_flags_unknown_fee_and_omits_flag_for_supplied_fee() -> None:
+    unknown = compute_kalshi_complement_candidate(
+        ComplementArbInput(
+            venue="kalshi_demo",
+            market_id="TEST-MARKET",
+            best_yes_bid=Decimal("0.5300"),
+            best_no_bid=Decimal("0.5200"),
+            yes_bid_size=Decimal("5"),
+            no_bid_size=Decimal("5"),
+            fee_estimate=unknown_fee_estimate(
+                venue="kalshi_demo",
+                source_note="no fee schedule supplied",
+            ),
+        )
+    )
+
+    unknown_result = simulate_taker_fill(
+        FillSimulationInput(
+            candidate=unknown,
+            policy=FillPolicy.FILL_OR_KILL,
+            target_size=Decimal("5"),
+            yes_available_size=Decimal("5"),
+            no_available_size=Decimal("5"),
+        )
+    )
+    supplied_result = simulate_taker_fill(
+        FillSimulationInput(
+            candidate=_candidate(),
+            policy=FillPolicy.FILL_OR_KILL,
+            target_size=Decimal("5"),
+            yes_available_size=Decimal("5"),
+            no_available_size=Decimal("5"),
+        )
+    )
+
+    assert "unknown_fee_model" in unknown_result.flags
+    assert not any(flag.endswith("_fee_model") for flag in supplied_result.flags)
 
 
 def test_negative_decimal_inputs_are_rejected() -> None:

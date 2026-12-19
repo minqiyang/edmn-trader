@@ -40,6 +40,17 @@ def test_paper_engine_blocks_non_paper_candidate() -> None:
     assert "candidate_not_paper_candidate" in proposal.risk_preview.reasons
 
 
+def test_paper_engine_blocks_simulation_without_supplied_fee() -> None:
+    simulation = {
+        **_simulation_record(),
+        "flags": ["manual_review_required", "missing_fee_model"],
+    }
+
+    proposal = propose_paper_order(_candidate_record(), simulation)
+
+    assert "simulation_fee_not_supplied" in proposal.risk_preview.reasons
+
+
 def test_paper_engine_blocks_missing_completed_pair() -> None:
     simulation = {**_simulation_record(), "completed_pair_size": "0"}
 

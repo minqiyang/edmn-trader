@@ -148,6 +148,9 @@ def _risk_preview(
         reasons.append("simulation_not_complete")
     if _decimal(simulation_record, "simulated_net_edge_per_pair") <= ZERO:
         reasons.append("non_positive_simulated_edge")
+    simulation_flags = simulation_record.get("flags", ())
+    if "missing_fee_model" in simulation_flags or "unknown_fee_model" in simulation_flags:
+        reasons.append("simulation_fee_not_supplied")
     if _decimal(simulation_record, "failed_leg_quantity") > ZERO:
         reasons.append("partial_fill_requires_review")
     return PaperRiskPreview(
