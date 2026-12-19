@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "provenance": "SYNTHETIC",
+  "source": "synthetic-complement-pipeline-chain",
+  "fee_status": "supplied",
+  "fee_per_contract": "0.0100",
+  "fee_source_note": "synthetic local paper assumption",
+  "markets": [
+    {
+      "venue": "kalshi_demo",
+      "market_id": "TEST-PIPELINE-MARKET",
+      "best_yes_bid": "0.53",
+      "best_no_bid": "0.52",
+      "yes_bid_size": "1",
+      "no_bid_size": "1",
+      "minimum_net_edge_per_contract": "0.0100",
+      "data_quality_flags": []
+    }
+  ],
+  "scenarios": [
+    {
+      "venue": "kalshi_demo",
+      "market_id": "TEST-PIPELINE-MARKET",
+      "best_yes_bid": "0.53",
+      "best_no_bid": "0.52",
+      "yes_bid_size": "1",
+      "no_bid_size": "1",
+      "estimated_fee_per_contract": "0.0100",
+      "policy": "fok",
+      "target_size": "1",
+      "yes_available_size": "1",
+      "no_available_size": "1"
+    }
+  ]
+}
