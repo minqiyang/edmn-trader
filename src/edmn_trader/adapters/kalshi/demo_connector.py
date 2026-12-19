@@ -19,7 +19,7 @@ from edmn_trader.adapters.kalshi.demo_reconciliation import (
     require_demo_reconciliation_submit_eligible,
 )
 from edmn_trader.core.models import ONE, ZERO
-from edmn_trader.data.jsonl import append_jsonl_record, write_jsonl_records
+from edmn_trader.data.jsonl import append_jsonl_record, read_jsonl_records, write_jsonl_records
 
 KalshiDemoTimeInForce = Literal["fok", "ioc"]
 KalshiDemoSubmissionStatus = Literal["preview", "submitted", "rejected", "error"]
@@ -180,6 +180,7 @@ def preview_or_submit_kalshi_demo(
         candidate_hash=candidate_hash,
         approval_id=approval_id,
     )
+    _require_unused_approval(audit_log_path, approval_id=approval_id)
 
     if http_client is None:
         msg = "submit path requires an explicit http_client in this stage"
@@ -284,6 +285,15 @@ def _validate_demo_reconciliation_state(
         msg = "demo reconciliation approval_id mismatch"
         raise KalshiDemoConnectorError(msg)
     _require_demo_reconciliation_submit_eligible(record)
+
+
+def _require_unused_approval(audit_log_path: Path, *, approval_id: str) -> None:
+    if not audit_log_path.exists():
+        return
+    for record in read_jsonl_records(audit_log_path):
+        if record.get("approval_id") == approval_id and record.get("dry_run") is False:
+            msg = "manual approval was already used"
+            raise KalshiDemoConnectorError(msg)
 
 
 def _validate_proposal(record: Mapping[str, object]) -> tuple[str, str, str]:
