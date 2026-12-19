@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from decimal import Decimal
 
+import pytest
+
 from edmn_trader.arb.paper_engine import (
     propose_paper_order,
     write_paper_order_markdown,
@@ -101,6 +103,39 @@ def test_paper_engine_cli_pairs_candidate_and_simulation_jsonl(tmp_path) -> None
     assert record["record_type"] == "paper_complement_order_proposal"
     assert record["research_use"] == "paper_research_record_only"
     assert "proposals: 1" in markdown.read_text(encoding="utf-8")
+
+
+def test_paper_engine_cli_rejects_two_simulations_for_one_market(tmp_path) -> None:
+    candidates = tmp_path / "candidates.jsonl"
+    simulations = tmp_path / "simulations.jsonl"
+    write_jsonl_records(candidates, [_candidate_record()])
+    write_jsonl_records(
+        simulations,
+        [_simulation_record(), {**_simulation_record(), "yes_fill_price": "0.5500"}],
+    )
+
+    with pytest.raises(ValueError, match="duplicate simulation"):
+        run(
+            candidates_path=candidates,
+            simulations_path=simulations,
+            jsonl_output_path=tmp_path / "paper_orders.jsonl",
+            markdown_output_path=tmp_path / "paper_orders.md",
+        )
+
+
+def test_paper_engine_cli_reports_candidate_without_simulation(tmp_path) -> None:
+    candidates = tmp_path / "candidates.jsonl"
+    simulations = tmp_path / "simulations.jsonl"
+    write_jsonl_records(candidates, [{**_candidate_record(), "market_id": "TEST-OTHER"}])
+    write_jsonl_records(simulations, [_simulation_record()])
+
+    with pytest.raises(ValueError, match="no simulation"):
+        run(
+            candidates_path=candidates,
+            simulations_path=simulations,
+            jsonl_output_path=tmp_path / "paper_orders.jsonl",
+            markdown_output_path=tmp_path / "paper_orders.md",
+        )
 
 
 def _candidate_record() -> dict[str, object]:

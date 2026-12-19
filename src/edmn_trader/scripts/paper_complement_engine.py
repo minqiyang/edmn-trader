@@ -21,15 +21,15 @@ def run(
     jsonl_output_path: Path,
     markdown_output_path: Path,
 ) -> tuple[PaperOrderProposal, ...]:
-    simulations = {
-        (_field(record, "venue"), _field(record, "market_id")): record
-        for record in read_jsonl_records(simulations_path)
-    }
+    simulations: dict[tuple[str, str], dict[str, object]] = {}
+    for record in read_jsonl_records(simulations_path):
+        key = (_field(record, "venue"), _field(record, "market_id"))
+        if key in simulations:
+            msg = f"duplicate simulation for {key}; join by market is ambiguous"
+            raise ValueError(msg)
+        simulations[key] = record
     proposals = tuple(
-        propose_paper_order(
-            candidate,
-            simulations[(_field(candidate, "venue"), _field(candidate, "market_id"))],
-        )
+        propose_paper_order(candidate, _simulation_for(simulations, candidate))
         for candidate in read_jsonl_records(candidates_path)
     )
     write_paper_order_proposals(jsonl_output_path, proposals)
@@ -57,6 +57,17 @@ def main() -> None:
         markdown_output_path=args.markdown_output,
     )
     print(f"wrote {len(proposals)} paper complement proposal(s)")
+
+
+def _simulation_for(
+    simulations: dict[tuple[str, str], dict[str, object]],
+    candidate: dict[str, object],
+) -> dict[str, object]:
+    key = (_field(candidate, "venue"), _field(candidate, "market_id"))
+    if key not in simulations:
+        msg = f"no simulation for candidate {key}"
+        raise ValueError(msg)
+    return simulations[key]
 
 
 def _field(record: dict[str, object], field_name: str) -> str:
