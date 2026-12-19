@@ -249,10 +249,13 @@ def test_market_maker_replay_kill_switch_emits_cancel_intents_for_open_quotes(
     assert summary.skipped_actions == 2
     records = list(read_jsonl_records(tmp_path / "market_maker.jsonl"))
     assert [
-        record["lifecycle_action"]
+        (record["lifecycle_action"], record.get("instrument_id"), record["side"])
         for record in records
         if record["record_type"] == "lifecycle_intent"
-    ] == ["cancel", "cancel"]
+    ] == [
+        ("cancel", "DEMO-EVENT-MARKET", "buy"),
+        ("cancel", "DEMO-EVENT-MARKET", "sell"),
+    ]
 
 
 def test_market_maker_replay_logs_adapter_errors_after_risk_approval(tmp_path: Path) -> None:

@@ -309,6 +309,7 @@ def _handle_kill_switch(
                     "record_type": "lifecycle_intent",
                     "sequence": sequence,
                     "lifecycle_action": "cancel",
+                    "instrument_id": quote.instrument_id,
                     "side": quote.side,
                     "price": quote.price,
                     "quantity": quote.quantity,
