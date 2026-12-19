@@ -79,7 +79,7 @@ def _scenario_to_input(scenario: dict[str, Any]) -> FillSimulationInput:
             estimated_fee_per_contract=_optional_decimal(
                 scenario,
                 "estimated_fee_per_contract",
-                default=Decimal("0"),
+                default=None,
             ),
             estimated_slippage_per_contract=_optional_decimal(
                 scenario,

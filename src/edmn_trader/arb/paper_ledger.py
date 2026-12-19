@@ -126,6 +126,8 @@ def replay_paper_ledger(records: Iterable[Mapping[str, object]]) -> PaperLedgerS
     settlement_count = 0
     total_fees = ZERO
     realized_gross_pnl = ZERO
+    settlement_payouts: dict[str, dict[str, Decimal]] = {}
+    seen_fill_ids: set[str] = set()
 
     for record in records:
         record_type = _expect_str(record, "record_type")
@@ -135,6 +137,14 @@ def replay_paper_ledger(records: Iterable[Mapping[str, object]]) -> PaperLedgerS
             proposals[source.proposal_id] = source
             paper_order_count += 1
         elif record_type == "paper_fill":
+            fill_id = record.get("fill_id")
+            if isinstance(fill_id, str) and fill_id:
+                if fill_id in seen_fill_ids:
+                    mismatches.append(
+                        PaperLedgerMismatch(_expect_str(record, "proposal_id"), "duplicate_fill")
+                    )
+                    continue
+                seen_fill_ids.add(fill_id)
             paper_fill_count += 1
             fee = _apply_fill(
                 record=record,
@@ -149,6 +159,12 @@ def replay_paper_ledger(records: Iterable[Mapping[str, object]]) -> PaperLedgerS
                 record=record,
                 proposals=proposals,
                 positions=positions,
+                mismatches=mismatches,
+            )
+            _check_complement_settlement(
+                record=record,
+                proposals=proposals,
+                settlement_payouts=settlement_payouts,
                 mismatches=mismatches,
             )
         else:
@@ -197,7 +213,7 @@ def _apply_fill(
         return ZERO
 
     side = _side(record)
-    price = _decimal(record, "price")
+    price = _probability_decimal(record, "price")
     quantity = _non_negative_decimal(record, "quantity")
     fee = _non_negative_decimal(record, "fee")
     position = positions.setdefault(
@@ -236,6 +252,25 @@ def _apply_settlement(
     if position.quantity == ZERO:
         position.cost_basis = ZERO
     return (payout - average_price) * quantity
+
+
+def _check_complement_settlement(
+    *,
+    record: Mapping[str, object],
+    proposals: Mapping[str, PaperLedgerSourceHash],
+    settlement_payouts: dict[str, dict[str, Decimal]],
+    mismatches: list[PaperLedgerMismatch],
+) -> None:
+    proposal_id = _expect_str(record, "proposal_id")
+    if proposal_id not in proposals:
+        return
+    payouts = settlement_payouts.setdefault(proposal_id, {})
+    side = _side(record)
+    if side in payouts:
+        return
+    payouts[side] = _probability_decimal(record, "payout_per_contract")
+    if len(payouts) == 2 and payouts["yes"] + payouts["no"] != ONE:
+        mismatches.append(PaperLedgerMismatch(proposal_id, "complement_settlement_mismatch"))
 
 
 def _source_hash(record: Mapping[str, object]) -> PaperLedgerSourceHash:

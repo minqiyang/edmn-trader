@@ -9,6 +9,7 @@ from pathlib import Path
 from edmn_trader.arb.complement import ComplementArbCandidate
 from edmn_trader.core.models import ZERO
 from edmn_trader.data.jsonl import write_jsonl_records
+from edmn_trader.fees.base import FeeEstimateStatus
 
 
 class FillPolicy(StrEnum):
@@ -172,6 +173,8 @@ def _result_flags(
     reserve_per_contract: Decimal,
 ) -> tuple[str, ...]:
     flags = ["manual_review_required", "not_trade_recommendation"]
+    if simulation.candidate.fee_status is not FeeEstimateStatus.SUPPLIED:
+        flags.append(f"{simulation.candidate.fee_status.value}_fee_model")
     if filled_yes == ZERO and filled_no == ZERO and simulation.target_size > ZERO:
         flags.append("blocked_by_fok_depth")
     if failed_leg_quantity > ZERO:

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from edmn_trader.core import ExecutionMode
-from edmn_trader.data import write_snapshots
+from edmn_trader.core import ExecutionMode, NormalizedOrderBook, OrderBookLevel
+from edmn_trader.data import MarketDataSnapshot, write_snapshots
 from edmn_trader.data.jsonl import read_jsonl_records
 from edmn_trader.execution import FakeDemoExecutionAdapter
 from edmn_trader.scripts.market_maker_replay import (
@@ -164,8 +164,18 @@ def test_market_maker_replay_holds_or_replaces_existing_quotes(tmp_path: Path) -
         config=MarketMakerReplayConfig(demo_opt_in=True),
         adapter=adapter,
         initial_open_quotes=(
-            OpenQuote(side="buy", price=Decimal("0.4200"), quantity=Decimal("1.00")),
-            OpenQuote(side="sell", price=Decimal("0.4300"), quantity=Decimal("1.00")),
+            OpenQuote(
+                instrument_id="DEMO-EVENT-MARKET",
+                side="buy",
+                price=Decimal("0.4200"),
+                quantity=Decimal("1.00"),
+            ),
+            OpenQuote(
+                instrument_id="DEMO-EVENT-MARKET",
+                side="sell",
+                price=Decimal("0.4300"),
+                quantity=Decimal("1.00"),
+            ),
         ),
     )
 
@@ -181,6 +191,33 @@ def test_market_maker_replay_holds_or_replaces_existing_quotes(tmp_path: Path) -
     assert lifecycle_actions == ["hold", "replace"]
 
 
+def test_market_maker_replay_keys_open_quotes_by_instrument(tmp_path: Path) -> None:
+    snapshot_path = tmp_path / "two_markets.jsonl"
+    observed_at = datetime(2026, 6, 11, 0, 0, tzinfo=UTC)
+    write_snapshots(
+        snapshot_path,
+        [
+            _book_snapshot("TEST-AAA", "0.40", "0.42", observed_at),
+            _book_snapshot("TEST-BBB", "0.70", "0.72", observed_at + timedelta(seconds=1)),
+        ],
+    )
+    adapter = FakeDemoExecutionAdapter()
+
+    run_market_maker_replay(
+        input_path=snapshot_path,
+        log_output=tmp_path / "market_maker.jsonl",
+        config=MarketMakerReplayConfig(demo_opt_in=True, max_open_orders=4),
+        adapter=adapter,
+    )
+
+    assert [(action, request.instrument_id, request.side) for action, request in adapter.calls] == [
+        ("place", "TEST-AAA", "buy"),
+        ("place", "TEST-AAA", "sell"),
+        ("place", "TEST-BBB", "buy"),
+        ("place", "TEST-BBB", "sell"),
+    ]
+
+
 def test_market_maker_replay_kill_switch_emits_cancel_intents_for_open_quotes(
     tmp_path: Path,
 ) -> None:
@@ -193,8 +230,18 @@ def test_market_maker_replay_kill_switch_emits_cancel_intents_for_open_quotes(
         config=MarketMakerReplayConfig(demo_opt_in=True, kill_switch=True),
         adapter=adapter,
         initial_open_quotes=(
-            OpenQuote(side="buy", price=Decimal("0.4200"), quantity=Decimal("1.00")),
-            OpenQuote(side="sell", price=Decimal("0.4400"), quantity=Decimal("1.00")),
+            OpenQuote(
+                instrument_id="DEMO-EVENT-MARKET",
+                side="buy",
+                price=Decimal("0.4200"),
+                quantity=Decimal("1.00"),
+            ),
+            OpenQuote(
+                instrument_id="DEMO-EVENT-MARKET",
+                side="sell",
+                price=Decimal("0.4400"),
+                quantity=Decimal("1.00"),
+            ),
         ),
     )
 
@@ -202,10 +249,13 @@ def test_market_maker_replay_kill_switch_emits_cancel_intents_for_open_quotes(
     assert summary.skipped_actions == 2
     records = list(read_jsonl_records(tmp_path / "market_maker.jsonl"))
     assert [
-        record["lifecycle_action"]
+        (record["lifecycle_action"], record.get("instrument_id"), record["side"])
         for record in records
         if record["record_type"] == "lifecycle_intent"
-    ] == ["cancel", "cancel"]
+    ] == [
+        ("cancel", "DEMO-EVENT-MARKET", "buy"),
+        ("cancel", "DEMO-EVENT-MARKET", "sell"),
+    ]
 
 
 def test_market_maker_replay_logs_adapter_errors_after_risk_approval(tmp_path: Path) -> None:
@@ -248,6 +298,26 @@ def test_market_maker_replay_script_prints_summary(
     assert "frames=1" in output
     assert "adapter_calls=0" in output
     assert "no fills, PnL, live trading, or profitability claims" in output
+
+
+def _book_snapshot(
+    ticker: str,
+    bid: str,
+    ask: str,
+    observed_at: datetime,
+) -> MarketDataSnapshot:
+    return MarketDataSnapshot(
+        exchange="kalshi_demo",
+        ticker=ticker,
+        observed_at=observed_at,
+        recorded_at=observed_at,
+        normalized_orderbook=NormalizedOrderBook(
+            instrument_id=ticker,
+            bids=(OrderBookLevel(Decimal(bid), Decimal("5")),),
+            asks=(OrderBookLevel(Decimal(ask), Decimal("5")),),
+        ),
+        source_type="fixture",
+    )
 
 
 def _write_fixture_snapshots(tmp_path: Path) -> Path:

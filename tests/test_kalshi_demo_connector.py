@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
@@ -11,6 +12,7 @@ from edmn_trader.adapters.kalshi import (
     KalshiConfigurationError,
     KalshiDemoConnectorConfig,
     KalshiDemoConnectorError,
+    KalshiDemoConnectorResult,
     preview_or_submit_kalshi_demo,
 )
 from edmn_trader.data.jsonl import read_jsonl_records
@@ -84,6 +86,25 @@ def test_tiny_default_limits_are_enforced(tmp_path: Path) -> None:
         preview_or_submit_kalshi_demo(
             **_connector_kwargs(tmp_path, proposal_record=proposal),
             config=KalshiDemoConnectorConfig(),
+            audit_log_path=tmp_path / "audit.jsonl",
+            now=NOW,
+        )
+
+
+def test_unequal_leg_quantities_are_rejected(tmp_path: Path) -> None:
+    proposal = _proposal_record()
+    proposal["legs"] = [
+        {"side": "yes", "limit_price": "0.47", "quantity": "5"},
+        {"side": "no", "limit_price": "0.48", "quantity": "1"},
+    ]
+
+    with pytest.raises(KalshiDemoConnectorError, match="equal yes and no quantities"):
+        preview_or_submit_kalshi_demo(
+            **_connector_kwargs(tmp_path, proposal_record=proposal),
+            config=KalshiDemoConnectorConfig(
+                max_order_quantity=Decimal("5"),
+                max_total_notional=Decimal("10"),
+            ),
             audit_log_path=tmp_path / "audit.jsonl",
             now=NOW,
         )
@@ -180,6 +201,60 @@ def test_mocked_submit_accepts_and_redacts_audit_values(tmp_path: Path) -> None:
     assert "mock-signature-value" not in audit_text
     assert "mock-signature" not in audit_text
     assert "[REDACTED]" in audit_text
+
+
+def test_submitted_approval_cannot_be_reused_for_a_second_submit(tmp_path: Path) -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(201, json={"status": "accepted"})
+
+    def submit() -> KalshiDemoConnectorResult:
+        return preview_or_submit_kalshi_demo(
+            **_connector_kwargs(
+                tmp_path,
+                demo_reconciliation_state_record=_clean_reconciliation_record(),
+            ),
+            config=KalshiDemoConnectorConfig(submit_opt_in=True),
+            audit_log_path=tmp_path / "audit.jsonl",
+            now=NOW,
+            credential_loader=_credential_headers,
+            http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        )
+
+    first = submit()
+    assert first.status == "submitted"
+    assert len(requests) == 2
+
+    with pytest.raises(KalshiDemoConnectorError, match="already used"):
+        submit()
+    assert len(requests) == 2
+
+
+def test_dry_run_preview_does_not_consume_the_approval(tmp_path: Path) -> None:
+    preview_or_submit_kalshi_demo(
+        **_connector_kwargs(tmp_path),
+        config=KalshiDemoConnectorConfig(),
+        audit_log_path=tmp_path / "audit.jsonl",
+        now=NOW,
+    )
+
+    result = preview_or_submit_kalshi_demo(
+        **_connector_kwargs(
+            tmp_path,
+            demo_reconciliation_state_record=_clean_reconciliation_record(),
+        ),
+        config=KalshiDemoConnectorConfig(submit_opt_in=True),
+        audit_log_path=tmp_path / "audit.jsonl",
+        now=NOW,
+        credential_loader=_credential_headers,
+        http_client=httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(201, json={}))
+        ),
+    )
+
+    assert result.status == "submitted"
 
 
 def test_submit_opt_in_requires_demo_reconciliation_state(tmp_path: Path) -> None:

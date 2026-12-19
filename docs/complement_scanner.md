@@ -39,6 +39,13 @@ Decimal fields must be strings. Each market row may override the top-level fee
 fields. Missing or unknown fee status blocks `paper_candidate`. Stale or
 invalid book flags also block `paper_candidate`.
 
+`fee_per_contract` (and `estimated_fee_per_contract` in fill simulation
+scenarios) is the fee for one completed YES+NO pair, not for each leg. The
+candidate model and the fill simulation subtract it once per pair. A fill
+simulation scenario without a fee keeps the missing fee status and gets a
+`missing_fee_model` flag, which the paper engine reports as
+`simulation_fee_not_supplied`.
+
 ## CLI
 
 ```bash

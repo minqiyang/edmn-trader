@@ -57,6 +57,56 @@ def test_ledger_rejects_malformed_local_events_safely() -> None:
         replay_paper_ledger([_proposal(), _fill(quantity="-1")])
 
 
+def test_ledger_flags_settlements_that_break_the_binary_complement() -> None:
+    both_pay = replay_paper_ledger(
+        [
+            _proposal(),
+            _fill(side="yes", price="0.4700"),
+            _fill(side="no", price="0.4800"),
+            _settlement(side="yes", payout_per_contract="1"),
+            _settlement(side="no", payout_per_contract="1"),
+        ]
+    )
+    complementary = replay_paper_ledger(
+        [
+            _proposal(),
+            _fill(side="yes", price="0.4700"),
+            _fill(side="no", price="0.4800"),
+            _settlement(side="yes", payout_per_contract="1"),
+            _settlement(side="no", payout_per_contract="0"),
+        ]
+    )
+
+    assert [mismatch.reason for mismatch in both_pay.reconciliation_mismatches] == [
+        "complement_settlement_mismatch"
+    ]
+    assert complementary.reconciliation_mismatch_count == 0
+
+
+def test_ledger_skips_a_repeated_fill_id_and_reports_it() -> None:
+    state = replay_paper_ledger(
+        [
+            _proposal(),
+            _fill(quantity="1", fill_id="SYNTH-FILL-1"),
+            _fill(quantity="1", fill_id="SYNTH-FILL-1"),
+        ]
+    )
+
+    assert state.paper_fill_count == 1
+    assert state.positions[0].quantity == Decimal("1")
+    assert state.total_fees == Decimal("0.0100")
+    assert [mismatch.reason for mismatch in state.reconciliation_mismatches] == [
+        "duplicate_fill"
+    ]
+
+
+def test_ledger_rejects_fill_price_outside_binary_range() -> None:
+    with pytest.raises(ValueError, match="price must be non-negative"):
+        replay_paper_ledger([_proposal(), _fill(price="-5")])
+    with pytest.raises(ValueError, match="price must be between 0 and 1"):
+        replay_paper_ledger([_proposal(), _fill(price="1.5")])
+
+
 def test_ledger_outputs_deterministic_jsonl_and_markdown(tmp_path) -> None:
     state = replay_paper_ledger([_proposal(), _fill(), _settlement()])
     jsonl_path = tmp_path / "ledger.jsonl"
@@ -139,8 +189,9 @@ def _fill(
     price: str = "0.4700",
     quantity: str = "2",
     fee: str = "0.0100",
+    fill_id: str | None = None,
 ) -> dict[str, object]:
-    return {
+    record: dict[str, object] = {
         "record_type": "paper_fill",
         "research_use": "paper_research_record_only",
         "executable_order_intent": False,
@@ -152,6 +203,9 @@ def _fill(
         "quantity": quantity,
         "fee": fee,
     }
+    if fill_id is not None:
+        record["fill_id"] = fill_id
+    return record
 
 
 def _settlement(
