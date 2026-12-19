@@ -250,6 +250,18 @@ def reconcile_kalshi_demo_events(
                     )
                 )
 
+    filled_by_side = {"yes": ZERO, "no": ZERO}
+    for order in orders.values():
+        filled_by_side[order.side] += order.filled_quantity
+    paired = {order.side for order in orders.values()} == {"yes", "no"}
+    if paired and filled_by_side["yes"] != filled_by_side["no"]:
+        mismatches.append(
+            KalshiDemoReconciliationMismatch(
+                client_order_id="pair",
+                reason="unbalanced_leg_fills",
+            )
+        )
+
     return KalshiDemoReconciliationState(
         proposal_id=proposal_id,
         candidate_hash=candidate_hash,

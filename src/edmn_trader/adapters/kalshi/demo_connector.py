@@ -313,6 +313,10 @@ def _validate_proposal(record: Mapping[str, object]) -> tuple[str, str, str]:
     if sides != ["no", "yes"]:
         msg = "proposal legs must contain one yes and one no side"
         raise KalshiDemoConnectorError(msg)
+    quantities = {_decimal(_mapping(leg, field_name="leg"), "quantity") for leg in legs}
+    if len(quantities) != 1:
+        msg = "proposal legs must have equal yes and no quantities"
+        raise KalshiDemoConnectorError(msg)
     return proposal_id, candidate_hash, market_id
 
 

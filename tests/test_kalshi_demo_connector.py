@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
@@ -85,6 +86,25 @@ def test_tiny_default_limits_are_enforced(tmp_path: Path) -> None:
         preview_or_submit_kalshi_demo(
             **_connector_kwargs(tmp_path, proposal_record=proposal),
             config=KalshiDemoConnectorConfig(),
+            audit_log_path=tmp_path / "audit.jsonl",
+            now=NOW,
+        )
+
+
+def test_unequal_leg_quantities_are_rejected(tmp_path: Path) -> None:
+    proposal = _proposal_record()
+    proposal["legs"] = [
+        {"side": "yes", "limit_price": "0.47", "quantity": "5"},
+        {"side": "no", "limit_price": "0.48", "quantity": "1"},
+    ]
+
+    with pytest.raises(KalshiDemoConnectorError, match="equal yes and no quantities"):
+        preview_or_submit_kalshi_demo(
+            **_connector_kwargs(tmp_path, proposal_record=proposal),
+            config=KalshiDemoConnectorConfig(
+                max_order_quantity=Decimal("5"),
+                max_total_notional=Decimal("10"),
+            ),
             audit_log_path=tmp_path / "audit.jsonl",
             now=NOW,
         )

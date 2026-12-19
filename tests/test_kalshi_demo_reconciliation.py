@@ -97,6 +97,22 @@ def test_duplicate_fills_are_idempotent_and_decimal_precise() -> None:
     assert order.fully_filled is True
 
 
+def test_one_filled_leg_with_a_rejected_leg_blocks_submit() -> None:
+    audit = _audit_record("fill-yes", "rejected-no")
+    events = [
+        _event("evt-accepted", "accepted", "fill-yes", side="yes"),
+        _event("evt-full", "full_fill", "fill-yes", side="yes", quantity="1", price="0.47"),
+        _event("evt-rejected", "rejected", "rejected-no", side="no"),
+    ]
+
+    state = reconcile_kalshi_demo_events(audit, events)
+
+    assert [mismatch.reason for mismatch in state.mismatches] == ["unbalanced_leg_fills"]
+    assert state.submit_eligible is False
+    with pytest.raises(KalshiDemoReconciliationError, match="blocks"):
+        require_demo_reconciliation_submit_eligible(state.to_record())
+
+
 def test_missing_and_conflicting_events_create_mismatches() -> None:
     audit = _audit_record("known-yes", "missing-no")
     first = _event("evt-dup", "accepted", "known-yes", side="yes")
