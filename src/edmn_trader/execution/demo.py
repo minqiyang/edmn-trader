@@ -279,13 +279,19 @@ def decide_execution_risk(
             reason="price must be within the binary contract range [0, 1]",
             limit_name="price_boundary",
         )
+    if request.action == "cancel":
+        return RiskDecision(
+            approved=True,
+            reason="cancel approved; exposure limits do not apply to cancels",
+        )
     if request.quantity > limits.max_order_quantity:
         return RiskDecision(
             approved=False,
             reason="order quantity exceeds max_order_quantity",
             limit_name="max_order_quantity",
         )
-    if request.price * request.quantity > limits.max_notional:
+    unit_cost = request.price if request.side == "buy" else ONE - request.price
+    if unit_cost * request.quantity > limits.max_notional:
         return RiskDecision(
             approved=False,
             reason="order notional exceeds max_notional",

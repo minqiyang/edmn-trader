@@ -100,6 +100,33 @@ def test_risk_limits_block_size_price_notional_position_inventory_and_loss() -> 
         assert decision.limit_name == limit_name
 
 
+def test_sell_notional_uses_binary_worst_case_cost() -> None:
+    cheap_sell = decide_execution_risk(
+        request=_request(side="sell", price=Decimal("0.10"), quantity=Decimal("2.00")),
+        config=DemoExecutionConfig(demo_opt_in=True),
+        limits=_limits(),
+    )
+    rich_sell = decide_execution_risk(
+        request=_request(side="sell", price=Decimal("0.90"), quantity=Decimal("2.00")),
+        config=DemoExecutionConfig(demo_opt_in=True),
+        limits=_limits(),
+    )
+
+    assert cheap_sell.approved is False
+    assert cheap_sell.limit_name == "max_notional"
+    assert rich_sell.approved is True
+
+
+def test_cancel_is_not_blocked_by_exposure_limits() -> None:
+    decision = decide_execution_risk(
+        request=_request(action="cancel", current_position=Decimal("10")),
+        config=DemoExecutionConfig(demo_opt_in=True),
+        limits=_limits(),
+    )
+
+    assert decision.approved is True
+
+
 def test_approved_demo_request_calls_fake_adapter_and_logs_execution(tmp_path: Path) -> None:
     adapter = FakeDemoExecutionAdapter()
     log_path = tmp_path / "execution.jsonl"
