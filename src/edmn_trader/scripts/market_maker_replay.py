@@ -34,6 +34,7 @@ LifecycleAction = Literal["place", "replace", "cancel", "hold"]
 class OpenQuote:
     """In-memory quote state for one side of the finite replay."""
 
+    instrument_id: str
     side: Literal["buy", "sell"]
     price: Decimal
     quantity: Decimal
@@ -120,7 +121,7 @@ def run_market_maker_replay(
     replay_config = config or MarketMakerReplayConfig()
     engine = quote_engine or DryRunQuoteEngine()
     demo_adapter = adapter or FakeDemoExecutionAdapter()
-    open_quotes = {quote.side: quote for quote in initial_open_quotes}
+    open_quotes = {(quote.instrument_id, quote.side): quote for quote in initial_open_quotes}
     summary = _MutableSummary()
 
     for frame in ReplaySession.from_path(input_path, strict=strict).frames():
@@ -157,7 +158,7 @@ def run_market_maker_replay(
         for intent in intents:
             lifecycle_action = _lifecycle_action(
                 intent,
-                open_quotes.get(intent.side),
+                open_quotes.get((intent.instrument_id, intent.side)),
                 min_quote_change=replay_config.min_quote_change,
             )
             if lifecycle_action == "hold":
@@ -295,7 +296,7 @@ def _handle_kill_switch(
     *,
     log_output: Path,
     sequence: int,
-    open_quotes: dict[str, OpenQuote],
+    open_quotes: dict[tuple[str, str], OpenQuote],
     intents: tuple[DryRunOrderIntent, DryRunOrderIntent],
     summary: _MutableSummary,
 ) -> None:
@@ -337,7 +338,7 @@ def _risk_and_maybe_submit(
     intent: DryRunOrderIntent,
     config: MarketMakerReplayConfig,
     adapter: DemoExecutionAdapter,
-    open_quotes: dict[str, OpenQuote],
+    open_quotes: dict[tuple[str, str], OpenQuote],
     summary: _MutableSummary,
 ) -> None:
     request = DemoExecutionRequest(
@@ -405,7 +406,8 @@ def _risk_and_maybe_submit(
         return
 
     summary.adapter_calls += 1
-    open_quotes[intent.side] = OpenQuote(
+    open_quotes[(intent.instrument_id, intent.side)] = OpenQuote(
+        instrument_id=intent.instrument_id,
         side=intent.side,
         price=intent.price,
         quantity=intent.quantity,
